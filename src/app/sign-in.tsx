@@ -9,7 +9,7 @@ function SignIn() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  const handleSignIn = async () => {
+  async function handleSignIn() {
     const { error } = await supabase.auth.signInWithPassword({
       email: email.trim(),
       password: password.trim(),
@@ -18,7 +18,7 @@ function SignIn() {
     if (error) {
       Alert.alert('Sign In Failed', error.message);
     }
-  };
+  }
 
   return (
     <View style={styles.container}>
