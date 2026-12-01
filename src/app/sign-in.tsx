@@ -5,7 +5,7 @@ import React, { useState } from 'react';
 import { View, TextInput, Button, Text, StyleSheet, Alert } from 'react-native';
 import { supabase } from '../lib/supabase';
 
-const SignIn = () => {
+function SignIn() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
@@ -40,7 +40,7 @@ const SignIn = () => {
       <Button title="Sign In" onPress={handleSignIn} />
     </View>
   );
-};
+}
 
 const styles = StyleSheet.create({
   container: {
