@@ -1,6 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import MapView, { Marker, type LatLng } from 'react-native-maps';
 import { uploadMemoryPhoto } from '../lib/media';
 import { supabase } from '../lib/supabase';
 import { tokens } from '../theme/token';
@@ -13,6 +14,9 @@ export default function CreateMemory() {
   const [description, setDescription] = useState('');
   const [photo, setPhoto] = useState<ImagePicker.ImagePickerAsset | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [placeName, setPlaceName] = useState('');
+  const [location, setLocation] = useState<LatLng | null>(null);
+  const [showMap, setShowMap] = useState(false);
 
   async function submitMemory() {
     if (isSaving) return;
@@ -48,6 +52,9 @@ export default function CreateMemory() {
           type: selectedType.toLowerCase().replace(' ', '_'),
           title: cleanTitle,
           description: cleanDescription || null,
+          place_name: placeName.trim() || null,
+          latitude: location?.latitude ?? null,
+          longitude: location?.longitude ?? null,
         })
         .select('id')
         .single();
@@ -102,6 +109,9 @@ export default function CreateMemory() {
     setTitle('');
     setDescription('');
     setPhoto(null);
+    setPlaceName('');
+    setLocation(null);
+    setShowMap(false);
   }
 
   return (
@@ -176,7 +186,7 @@ export default function CreateMemory() {
         <View style={styles.fieldGroup}>
           <Text style={styles.label}>Date & Time</Text>
           <TextInput
-            placeholder="November 2, 2026 · 7:15 PM"
+            placeholder="November 2, 2026 Â· 7:15 PM"
             placeholderTextColor={tokens.colors.textMuted}
             style={styles.input}
           />
@@ -186,7 +196,7 @@ export default function CreateMemory() {
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Location</Text>
         <Text style={styles.sectionSubtitle}>
-          Every memory in Keepsake belongs somewhere in the world.
+          Add an optional location to revisit this memory on the map.
         </Text>
 
         <View style={styles.fieldGroup}>
@@ -195,26 +205,53 @@ export default function CreateMemory() {
             placeholder="e.g. Pier 67"
             placeholderTextColor={tokens.colors.textMuted}
             style={styles.input}
+            value={placeName}
+            onChangeText={setPlaceName}
           />
         </View>
 
         <View style={styles.locationCard}>
           <View style={styles.locationBeacon} />
           <View style={styles.locationInfo}>
-            <Text style={styles.locationTitle}>Map Location Selected</Text>
-            <Text style={styles.locationMeta}>Location not selected</Text>
+            <Text style={styles.locationTitle}>
+              {location ? 'Location selected' : 'No location selected'}
+            </Text>
+            {location && (
+              <Text style={styles.locationMeta}>
+                {location.latitude.toFixed(5)}, {location.longitude.toFixed(5)}
+              </Text>
+            )}
           </View>
         </View>
 
         <View style={styles.buttonRow}>
-          <Pressable style={styles.secondaryButton}>
-            <Text style={styles.secondaryButtonText}>Choose on Map</Text>
+          <Pressable style={styles.secondaryButton} onPress={() => setShowMap(!showMap)}>
+            <Text style={styles.secondaryButtonText}>{showMap ? 'Done' : 'Choose on Map'}</Text>
           </Pressable>
-
-          <Pressable style={styles.secondaryButton}>
-            <Text style={styles.secondaryButtonText}>Search Place</Text>
-          </Pressable>
+          {location && (
+            <Pressable style={styles.secondaryButton} onPress={() => setLocation(null)}>
+              <Text style={styles.secondaryButtonText}>Clear Location</Text>
+            </Pressable>
+          )}
         </View>
+
+        {showMap && (
+          <>
+            <Text style={styles.sectionSubtitle}>Tap the map to place your memory.</Text>
+            <MapView
+              style={styles.locationMap}
+              initialRegion={{
+                latitude: location?.latitude ?? 47.8,
+                longitude: location?.longitude ?? -122.1,
+                latitudeDelta: 0.4,
+                longitudeDelta: 0.4,
+              }}
+              onPress={(event) => setLocation(event.nativeEvent.coordinate)}
+            >
+              {location && <Marker coordinate={location} />}
+            </MapView>
+          </>
+        )}
       </View>
 
       <View style={styles.section}>
@@ -357,6 +394,12 @@ const styles = StyleSheet.create({
   textArea: {
     minHeight: 120,
     paddingTop: tokens.spacing.md,
+  },
+
+  locationMap: {
+    width: '100%',
+    height: 260,
+    borderRadius: tokens.radius.md,
   },
 
   locationCard: {
