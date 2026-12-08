@@ -7,6 +7,7 @@ type MemoryCardProps = {
   created_at: string;
   type: string;
   place_name: string | null;
+  mediaUrl: string | null;
 };
 
 export default function MemoryCard({
@@ -15,6 +16,7 @@ export default function MemoryCard({
   created_at,
   type,
   place_name,
+  mediaUrl,
 }: MemoryCardProps) {
   const date = new Date(created_at).toLocaleDateString('en-US', {
     year: 'numeric',
@@ -25,10 +27,12 @@ export default function MemoryCard({
   const memoryType = type.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 
   // Temporary: no media retrieval implemented yet
-  const mediaUrl = null;
   const placeholderUrl =
     'https://i0.wp.com/lostincomposition.com/wp-content/uploads/2026/02/Seattle.jpeg';
 
+  if (mediaUrl) {
+    console.log(`Found media URL for memory: ${title}`);
+  }
   return (
     <View style={styles.card}>
       <Image source={{ uri: mediaUrl ?? placeholderUrl }} style={styles.image} resizeMode="cover" />
